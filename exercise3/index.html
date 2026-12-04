@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Space Cinema</title>
+    <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+    <script src="https://unpkg.com/aframe-event-set-component@5.x.x/dist/aframe-event-set-component.min.js"></script>
+
+    <script src="components.js"></script>
+  </head>
+  <body>
+    <a-scene webxr="optionalFeatures: hand-tracking;">
+
+      <a-assets>
+        <img id="background" src="assets/night.jpg" />
+
+        <video id="moon" src="assets/videos/moon.mp4" loop playsinline crossorigin="anonymous"></video>
+        <video id="galaxy" src="assets/videos/galaxy.mp4" loop playsinline crossorigin="anonymous"></video>
+        <video id="galaxy2" src="assets/videos/galaxy2.mp4" loop playsinline crossorigin="anonymous"></video>
+        <video id="solar" src="assets/videos/solar.mp4" loop playsinline crossorigin="anonymous"></video>
+
+        <audio id="sound-hover" src="assets/sounds/hover.wav"></audio>
+        <audio id="sound-click" src="assets/sounds/click.wav"></audio>
+
+        <img id="floor-diff" src="assets/textures/dark_rock_02_diff_4k.jpg" />
+        <img id="wood-diff" src="assets/textures/wood_diff_4k.jpg" />
+        <img id="table-diff" src="assets/textures/metal_plate_diff_4k.jpg" />
+
+        <a-mixin id="button"
+          material="color: #111111"
+          sound__hover="src: #sound-hover; on: mouseenter; volume: 5"
+          sound__click="src: #sound-click; on: click; volume: 0.8"
+          event-set__enter="_event: mouseenter; scale: 1.06 1.06 1.06"
+          event-set__leave="_event: mouseleave; scale: 1 1 1"
+          event-set__down="_event: mousedown; scale: 1 1 0.5"
+          event-set__up="_event: mouseup; scale: 1.06 1.06 1.06"
+          event-set__hide-welcome="_event: click; _target: #welcome; visible: false">
+        </a-mixin>
+
+        <a-mixin id="base"
+          geometry="primitive: cylinder; radius: 1.6; height: 0.1"
+          material="src: #floor-diff; repeat: 2 2">
+        </a-mixin>
+        <a-asset-item id="spacesuit" src="assets/objects/spacesuit.glb"></a-asset-item>
+        <a-asset-item id="astronaut" src="assets/objects/astronaut.glb"></a-asset-item>
+        <a-asset-item id="kepler" src="assets/objects/kepler(A).glb"></a-asset-item>
+        <a-asset-item id="observatory" src="assets/objects/observatory.glb"></a-asset-item>
+      </a-assets>
+
+      <a-entity light="type: ambient; intensity: 1"></a-entity>
+      <a-entity light="type: directional; intensity: 1" position="-1 4 2"></a-entity>
+
+      <a-sky src="#background"></a-sky>
+      <a-circle rotation="-90 0 0" position="0 0 -3" radius="7" material="src: #floor-diff"></a-circle>
+
+      <a-entity mixin="base" class="base" position="0 -0.05 7.2"></a-entity>
+      <a-entity mixin="base" class="base" position="2.5 -0.05 11.5"></a-entity>
+      <a-entity mixin="base" class="base" position="-1.5 -0.05 15.8"></a-entity>
+      <a-entity mixin="base" class="base" position="1 -0.05 20.2"></a-entity>
+
+      <a-entity id="cinema" class="blocked" data-block="3.4 0.8" position="0 0 -5">
+
+        <a-entity id="screen-unit" position="0 2.6 0">
+          <a-plane position="0 0 -0.02" width="6.3" height="3.6" color="#0b0b12"></a-plane>
+
+          <a-plane id="screen" width="6" height="3.375"
+                   material="shader: flat"></a-plane>
+
+          <a-plane id="welcome" position="0 0 0.01" width="6" height="3.375"
+                   material="shader: flat; color: #0b0b12">
+            <a-text value="Welcome!" font="exo2bold" align="center" color="#ffffff"
+                    width="8" position="0 0.5 0.01"></a-text>
+            <a-text value="Click the buttons on the console&#10;to explore the universe" font="exo2bold"
+                    align="center" color="#ffffff" width="5" position="0 -0.3 0.01"></a-text>
+          </a-plane>
+        </a-entity>
+
+      </a-entity>
+
+      <a-entity id="console" class="blocked" data-block="1 0.8" position="0 0.9 -1.2" rotation="-30 0 0">
+        <a-box width="1.7" height="0.7" depth="0.05" material="src: #table-diff; repeat: 2 1"></a-box>
+
+        <a-entity id="top-row" position="0 0.17 0.05">
+          <a-box mixin="button" class="clickable" position="-0.4 0 0"
+                 width="0.7" height="0.25" depth="0.06"
+                 play-video="#moon"
+                 event-set__screen="_event: click; _target: #screen; material.src: #moon"
+                 event-set__light="_event: click; _target: #light-moon; material.color: #2ecc71"
+                 event-set__off-solar="_event: click; _target: #light-solar; material.color: #555"
+                 event-set__off-galaxy="_event: click; _target: #light-galaxy; material.color: #555"
+                 event-set__off-galaxy2="_event: click; _target: #light-galaxy2; material.color: #555">
+            <a-text value="Moon" font="exo2bold" align="center" width="2" position="0 0 0.035"></a-text>
+            <a-sphere id="light-moon" radius="0.03" position="0.28 0.08 0.04" material="color: #555"></a-sphere>
+          </a-box>
+
+          <a-box mixin="button" class="clickable" position="0.4 0 0"
+                 width="0.7" height="0.25" depth="0.06"
+                 play-video="#solar"
+                 event-set__screen="_event: click; _target: #screen; material.src: #solar"
+                 event-set__light="_event: click; _target: #light-solar; material.color: #2ecc71"
+                 event-set__off-moon="_event: click; _target: #light-moon; material.color: #555"
+                 event-set__off-galaxy="_event: click; _target: #light-galaxy; material.color: #555"
+                 event-set__off-galaxy2="_event: click; _target: #light-galaxy2; material.color: #555">
+            <a-text value="Solar System" font="exo2bold" align="center" width="2" position="0 0 0.035"></a-text>
+            <a-sphere id="light-solar" radius="0.03" position="0.28 0.08 0.04" material="color: #555"></a-sphere>
+          </a-box>
+        </a-entity>
+
+        <a-entity id="bottom-row" position="0 -0.17 0.05">
+          <a-box mixin="button" class="clickable" position="-0.4 0 0"
+                 width="0.7" height="0.25" depth="0.06"
+                 play-video="#galaxy"
+                 event-set__screen="_event: click; _target: #screen; material.src: #galaxy"
+                 event-set__light="_event: click; _target: #light-galaxy; material.color: #2ecc71"
+                 event-set__off-moon="_event: click; _target: #light-moon; material.color: #555"
+                 event-set__off-solar="_event: click; _target: #light-solar; material.color: #555"
+                 event-set__off-galaxy2="_event: click; _target: #light-galaxy2; material.color: #555">
+            <a-text value="Galaxy" font="exo2bold" align="center" width="2" position="0 0 0.035"></a-text>
+            <a-sphere id="light-galaxy" radius="0.03" position="0.28 0.08 0.04" material="color: #555"></a-sphere>
+          </a-box>
+
+          <a-box mixin="button" class="clickable" position="0.4 0 0"
+                 width="0.7" height="0.25" depth="0.06"
+                 play-video="#galaxy2"
+                 event-set__screen="_event: click; _target: #screen; material.src: #galaxy2"
+                 event-set__light="_event: click; _target: #light-galaxy2; material.color: #2ecc71"
+                 event-set__off-moon="_event: click; _target: #light-moon; material.color: #555"
+                 event-set__off-solar="_event: click; _target: #light-solar; material.color: #555"
+                 event-set__off-galaxy="_event: click; _target: #light-galaxy; material.color: #555">
+            <a-text value="Galaxy 2" font="exo2bold" align="center" width="2" position="0 0 0.035"></a-text>
+            <a-sphere id="light-galaxy2" radius="0.03" position="0.28 0.08 0.04" material="color: #555"></a-sphere>
+          </a-box>
+        </a-entity>
+      </a-entity>
+
+      <a-entity class="blocked" position="-1.7 0 -1.2" rotation="0 55 0">
+        <a-box width="0.07" height="1" depth="0.07" position="0 0.5 0" material="src: #wood-diff"></a-box>
+        <a-entity position="0 1 0.04" rotation="-10 0 0">
+          <a-box width="0.5" height="0.95" depth="0.04" rotation="0 0 90" material="src: #wood-diff"></a-box>
+          <a-text value="Parkour&#10;behind you!" font="exo2bold" align="center" color="#ffffff"
+                  width="2.6" position="0 0 0.025"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <a-entity class="blocked" position="2 0 20.6" rotation="0 215 0">
+        <a-box width="0.09" height="1" depth="0.09" position="0 0.5 0" material="src: #wood-diff"></a-box>
+        <a-entity position="0 1 0.05" rotation="-10 0 0">
+          <a-box width="0.8" height="1.6" depth="0.04" rotation="0 0 90" material="src: #wood-diff"></a-box>
+          <a-text value="Congratulations!&#10;You are a real&#10;astronaut" font="exo2bold" align="center" color="#ffffff"
+                  width="3.6" position="0 0 0.025"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <a-entity class="blocked" gltf-model="#spacesuit" center-model position="1.7 0 -1.2" rotation="0 125 0"></a-entity>
+      <a-entity gltf-model="#astronaut" position="0 8.4 -7" rotation="30 0 0" scale="0.05 0.05 0.05"></a-entity>
+      <a-entity class="blocked" gltf-model="#kepler" center-model position="2.5 0 11.5" rotation="0 140 0" scale="0.5 0.5 0.5"></a-entity>
+      <a-entity gltf-model="#observatory" position="-8 10 28" rotation="20 -30 15"></a-entity>
+
+      <a-entity id="rig" position="0 0 1.5">
+        <a-camera position="0 1.6 0" cursor="rayOrigin: mouse" raycaster="objects: .clickable"></a-camera>
+        <a-entity laser-controls="hand: left" teleport-controls
+                  raycaster="objects: .clickable; far: 5; lineColor: #ff4d4d; lineOpacity: 0.6"></a-entity>
+        <a-entity laser-controls="hand: right" teleport-controls
+                  raycaster="objects: .clickable; far: 5; lineColor: #ff4d4d; lineOpacity: 0.6"></a-entity>
+
+        <a-entity hand-tracking-controls="hand: left"></a-entity>
+        <a-entity hand-tracking-controls="hand: right"></a-entity>
+        <a-entity cursor="rayOrigin: xrselect" raycaster="objects: .clickable; far: 5"></a-entity>
+      </a-entity>
+
+    </a-scene>
+  </body>
+</html>
